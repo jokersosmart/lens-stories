@@ -1,9 +1,9 @@
 /* LensStories visual system: 黑曜石放映室／當代電影編輯設計。影像先行、展廳動線、近黑畫布、象牙白與暗房赭橙；所有動畫保持克制並尊重 reduced motion。 */
 
 import { ArrowDownRight, ArrowUpRight, CirclePlay, Instagram, Menu, MoveDown, X } from "lucide-react";
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { Link } from "wouter";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 const mark = "/manus-storage/lensstories-mark_15ffc3ee.png";
 
@@ -14,6 +14,8 @@ export type Story = {
   title: string;
   excerpt: string;
   meta: string;
+  year: number;
+  themes: string[];
   image: string;
   aspect: string;
   featured?: boolean;
@@ -29,6 +31,8 @@ export const stories: Story[] = [
     title: "The Hands That Keep the City Moving",
     excerpt: "在一座不停更新的城市裡，仍有人用手記住時間的重量。",
     meta: "APR 2026 · 08 MIN READ",
+    year: 2026,
+    themes: ["Craft", "People"],
     image: "/manus-storage/lensstories-story-hands_924908ee.jpg",
     aspect: "story-card-tall",
     featured: true,
@@ -45,7 +49,9 @@ export const stories: Story[] = [
     tag: "Ritual / Keelung",
     title: "After the Last Lantern",
     excerpt: "當市場安靜下來，留下的是一座城市最柔軟的呼吸。",
-    meta: "MAR 2026 · 06 MIN READ",
+    meta: "MAR 2025 · 06 MIN READ",
+    year: 2025,
+    themes: ["Ritual", "Place"],
     image: "/manus-storage/lensstories-story-night_b4a8d80a.jpg",
     aspect: "story-card-wide",
     body: [
@@ -61,7 +67,9 @@ export const stories: Story[] = [
     tag: "People / Tainan",
     title: "A Thread Between Seasons",
     excerpt: "一段布料的顏色，如何替一個家記住季節。",
-    meta: "FEB 2026 · 10 MIN READ",
+    meta: "FEB 2024 · 10 MIN READ",
+    year: 2024,
+    themes: ["People", "Craft"],
     image: "/manus-storage/lensstories-story-portrait_cec4ea38.jpg",
     aspect: "story-card-portrait",
     body: [
@@ -98,6 +106,7 @@ function StoryCard({ story }: { story: Story }) {
   return (
     <motion.article
       className={`story-card ${story.aspect}`}
+      layout
       initial={{ opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
@@ -128,6 +137,15 @@ export default function Home() {
   const heroY = useTransform(scrollYProgress, [0, 0.24], [0, 150]);
   const heroScale = useTransform(scrollYProgress, [0, 0.24], [1.04, 1]);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [themeFilter, setThemeFilter] = useState("ALL");
+  const [yearFilter, setYearFilter] = useState("ALL");
+  const themeOptions = useMemo(() => ["ALL", ...Array.from(new Set(stories.flatMap((story) => story.themes)))], []);
+  const yearOptions = useMemo(() => ["ALL", ...Array.from(new Set(stories.map((story) => String(story.year))).values()).sort((a, b) => Number(b) - Number(a))], []);
+  const filteredStories = useMemo(() => stories.filter((story) => {
+    const matchesTheme = themeFilter === "ALL" || story.themes.includes(themeFilter);
+    const matchesYear = yearFilter === "ALL" || String(story.year) === yearFilter;
+    return matchesTheme && matchesYear;
+  }), [themeFilter, yearFilter]);
 
   useEffect(() => {
     document.title = "LensStories — Stories worth staying for";
@@ -193,11 +211,25 @@ export default function Home() {
               <h2>Look closer.<br /><em>Stay longer.</em></h2>
               <p>每一個故事都是一段進入他人世界的路徑。慢慢看，讓影像先抵達。</p>
             </div>
-            <div className="stories-count"><span>03</span><span>stories in this edition</span></div>
+            <div className="stories-count"><span>{String(filteredStories.length).padStart(2, "0")}</span><span>stories in this cut</span></div>
           </div>
-          <div className="stories-grid">
-            {stories.map((story) => <StoryCard key={story.slug} story={story} />)}
+          <div className="story-filters" aria-label="故事分類篩選">
+            <div className="filter-group"><span className="filter-label">THEME</span><div className="filter-options">{themeOptions.map((option) => <button key={option} className={`filter-button ${themeFilter === option ? "is-active" : ""}`} onClick={() => setThemeFilter(option)} aria-pressed={themeFilter === option}>{option === "ALL" ? "All themes" : option}</button>)}</div></div>
+            <div className="filter-group"><span className="filter-label">YEAR</span><div className="filter-options">{yearOptions.map((option) => <button key={option} className={`filter-button ${yearFilter === option ? "is-active" : ""}`} onClick={() => setYearFilter(option)} aria-pressed={yearFilter === option}>{option === "ALL" ? "All years" : option}</button>)}</div></div>
           </div>
+          <AnimatePresence mode="popLayout" initial={false}>
+            {filteredStories.length > 0 ? (
+              <motion.div layout className="stories-grid" key={`${themeFilter}-${yearFilter}`}>
+                {filteredStories.map((story) => <StoryCard key={story.slug} story={story} />)}
+              </motion.div>
+            ) : (
+              <motion.div className="stories-empty" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                <span className="mono">NO MATCHING FRAMES</span>
+                <p>這個剪輯沒有符合條件的故事。</p>
+                <button onClick={() => { setThemeFilter("ALL"); setYearFilter("ALL"); }}>Clear filters <ArrowUpRight size={15} /></button>
+              </motion.div>
+            )}
+          </AnimatePresence>
           <div className="stories-endnote"><span>More stories are developing.</span><span className="endnote-line" /><span>Next release · Summer 2026</span></div>
         </section>
 

@@ -142,6 +142,14 @@ html { scroll-behavior: smooth; }
   .stories-intro-copy p { max-width: 260px; margin: 28px 0 0; color: #a79b92; font-size: 14px; line-height: 1.8; }
   .stories-count { display: flex; flex-direction: column; gap: 7px; justify-self: end; align-items: flex-end; color: #9b9389; }
   .stories-count span:first-child { font: 500 5rem/.8 "Cormorant Garamond", serif; color: #c77858; letter-spacing: -.07em; }
+  .story-filters { display: flex; justify-content: space-between; gap: 3rem; padding: 22px 0 26px; margin-bottom: 3.5vw; border-top: 1px solid rgba(241,238,232,.18); border-bottom: 1px solid rgba(241,238,232,.18); }
+  .filter-group { display: flex; align-items: baseline; gap: 18px; }
+  .filter-label { color: #c77858; font: 400 10px/1 "IBM Plex Mono", monospace; letter-spacing: .1em; }
+  .filter-options { display: flex; flex-wrap: wrap; gap: 9px; }
+  .filter-button { padding: 7px 10px; border: 1px solid rgba(241,238,232,.23); color: #a79b92; background: transparent; font: 400 10px/1 "IBM Plex Mono", monospace; letter-spacing: .04em; text-transform: uppercase; transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 160ms ease; }
+  .filter-button:hover { border-color: #c77858; color: #f1eee8; }
+  .filter-button:active { transform: scale(.97); }
+  .filter-button.is-active { border-color: #c77858; color: #0d0d0c; background: #c77858; }
   .stories-grid { display: grid; grid-template-columns: 1.1fr .9fr 1fr; grid-template-rows: auto auto; gap: 8vw 3.5vw; align-items: start; }
   .story-card:nth-child(2) { padding-top: 13vw; }
   .story-card:nth-child(3) { padding-top: 4vw; }
@@ -166,6 +174,9 @@ html { scroll-behavior: smooth; }
   .story-card-link:hover .story-card-arrow { background: #c77858; color: #f1eee8; transform: translate(3px, -3px); }
   .stories-endnote { display: flex; align-items: center; gap: 14px; margin-top: 8vw; color: #8b756c; }
   .endnote-line { flex: 1; height: 1px; background: rgba(139,117,108,.35); }
+  .stories-empty { min-height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border: 1px solid rgba(241,238,232,.16); color: #9b9389; text-align: center; }
+  .stories-empty p { margin: 0; font: 500 28px/.9 "Cormorant Garamond", serif; color: #f1eee8; }
+  .stories-empty button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; border: 0; border-bottom: 1px solid #c77858; color: #c77858; background: transparent; font: 400 10px/1 "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; }
   .behind-section { position: relative; display: grid; grid-template-columns: .85fr 1.35fr; grid-template-areas: "heading collage" "copy collage"; gap: 3rem 8vw; background: #0d0d0c; color: #f1eee8; }
   .behind-heading { grid-area: heading; }
   .behind-heading .section-label { color: #9b9389; margin-bottom: 4.8vw; }
@@ -235,6 +246,12 @@ html { scroll-behavior: smooth; }
   .story-afterword { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8vw; align-items: end; background: #191817; }
   .afterword-index { display: flex; align-items: center; gap: 13px; color: #9b9389; font: 400 10px/1 "IBM Plex Mono", monospace; letter-spacing: .08em; }
   .afterword-copy p { max-width: 540px; margin: 0 0 33px; color: #f1eee8; font: 500 clamp(2.8rem, 4.8vw, 5.8rem)/.83 "Cormorant Garamond", serif; letter-spacing: -.05em; }
+  .story-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+  .story-action { display: inline-flex; align-items: center; gap: 9px; padding: 11px 14px; border: 1px solid rgba(241,238,232,.28); color: #f1eee8; background: transparent; font: 400 10px/1 "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; transition: border-color 180ms ease, background 180ms ease, color 180ms ease, transform 160ms ease; }
+  .story-action:hover { border-color: #c77858; color: #c77858; }
+  .story-action:active { transform: scale(.97); }
+  .story-action.is-active { border-color: #c77858; color: #0d0d0c; background: #c77858; }
+  .story-action-status { display: flex; align-items: center; gap: 7px; min-height: 15px; margin: 13px 0 0 !important; color: #c77858 !important; font: 400 10px/1 "IBM Plex Mono", monospace !important; letter-spacing: .05em; text-transform: uppercase; }
   .story-footer { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; padding: 30px 4.5vw; background: #0d0d0c; color: #9b9389; font: 400 10px/1 "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; }
   .story-footer .story-wordmark { justify-self: start; color: #f1eee8; font: 500 20px/1 "Cormorant Garamond", serif; letter-spacing: -.045em; text-transform: none; }
   .story-footer > a { justify-self: center; color: #f1eee8; text-decoration: none; transition: color 180ms ease; }
@@ -267,6 +284,10 @@ html { scroll-behavior: smooth; }
   .stories-intro-copy { margin-top: 18vw; }
   .stories-intro-copy h2, .behind-heading h2 { font-size: clamp(3.6rem, 16vw, 6rem); }
   .stories-count { margin-top: 12vw; align-items: flex-start; }
+  .story-filters { display: block; margin-bottom: 14vw; }
+  .filter-group { display: block; }
+  .filter-group + .filter-group { margin-top: 22px; }
+  .filter-options { margin-top: 12px; }
   .stories-grid { display: block; }
   .story-card, .story-card:nth-child(2), .story-card:nth-child(3) { padding-top: 0; margin-bottom: 20vw; }
   .story-card-tall .story-card-image-wrap { aspect-ratio: .92; }
