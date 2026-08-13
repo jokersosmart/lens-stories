@@ -50,6 +50,10 @@ server/           Static hosting compatibility server
 
 This repository is a static frontend showcase. Story imagery is referenced through the project’s managed asset storage, while content, filters, animations and saved-story state are implemented on the client.
 
+## Product documentation
+
+The product and future implementation direction are documented in [`docs/PRD.md`](./docs/PRD.md). Supporting documents define the system boundary in [`docs/SYSTEM_SPEC.md`](./docs/SYSTEM_SPEC.md), the content model in [`docs/DATA_MODEL.md`](./docs/DATA_MODEL.md), and the future backend / CMS contract in [`docs/API_SPEC.md`](./docs/API_SPEC.md). These files are intended to be used as the baseline for Spec-kit or other specification-driven development workflows.
+
 ## Author
 
 Designed and built by **Joker**.
