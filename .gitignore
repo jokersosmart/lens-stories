@@ -113,3 +113,10 @@ client/public/__manus__/version.json
 .project-config.json
 github-todo.md
 prd-todo.md
+# Python
+__pycache__/
+*.pyc
+.venv/
+# 本機私密設定
+.claude/settings.local.json
+# starter 衝突副本不自動忽略，請人工處理
